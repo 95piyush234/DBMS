@@ -44,9 +44,17 @@ main{min-width:0;padding:0 clamp(20px,4vw,65px) 50px}.top{height:72px;display:fl
 .back-to-top[hidden]{display:none}
 .back-to-top:hover{background:#00564d}
 .back-to-top svg{width:24px;height:24px}
+mark.search-flash{background:#ffe08a;color:#342400;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+mark.search-flash.flash-running,.search-flash-title{animation:search-highlight 2.7s ease-in-out both}
+@keyframes search-highlight{
+ 0%,35%,70%,100%{background-color:transparent;box-shadow:0 0 0 0 transparent}
+ 17%,52%{background-color:#ffd064;color:#342400;box-shadow:0 0 0 3px #f4b84470}
+}
+@media(prefers-reduced-motion:reduce){mark.search-flash.flash-running,.search-flash-title{animation:none}.search-flash-title{background:#ffe08a}}
 @media(max-width:620px){.search{width:100%}.results{width:100%;max-height:55vh}.search-head{flex-wrap:wrap}}
 @media print{
  .topic-index,.related,.search,.back-to-top{display:none!important}
+ mark.search-flash{background:transparent;color:inherit}
  .card,.exam{break-inside:auto}
  .card h3,.exam h2{break-after:avoid}
  .exam details>p,.sources>ul{display:block!important}
@@ -1650,14 +1658,16 @@ function render(){
  }).join("");
  $("prev").disabled=current===0;$("next").disabled=current===units.length-1;
 }
-function go(u,t=null,mode="push"){
+function go(u,t=null,mode="push",scroll=true){
  if(!Number.isInteger(u)||u<0||u>=units.length)return;
  current=u;render();$("search").value="";$("results").hidden=true;
  $("search").setAttribute("aria-expanded","false");$("search").removeAttribute("aria-activedescendant");
  const hash="#unit-"+(u+1)+(t===null?"":"/topic-"+(t+1));
  if(mode==="push"&&location.hash!==hash)history.pushState(null,"",hash);
- if(t!==null&&$("topic-"+t))$("topic-"+t).scrollIntoView({behavior:"smooth"});
- else window.scrollTo({top:0,behavior:"smooth"});
+ if(scroll){
+  if(t!==null&&$("topic-"+t))$("topic-"+t).scrollIntoView({behavior:"smooth"});
+  else window.scrollTo({top:0,behavior:"smooth"});
+ }
 }
 function readHash(){
  const m=location.hash.match(/^#unit-(\d+)(?:\/topic-(\d+))?$/);
@@ -1669,7 +1679,10 @@ document.addEventListener("click",e=>{
  if(b.dataset.unit!==undefined)go(Number(b.dataset.unit));
  if(b.dataset.jump!==undefined)$("topic-"+b.dataset.jump)?.scrollIntoView({behavior:"smooth"});
  if(b.dataset.related!==undefined)$("topic-"+b.dataset.related)?.scrollIntoView({behavior:"smooth"});
- if(b.dataset.result){let [u,t]=b.dataset.result.split("-").map(Number);go(u,t);}
+ if(b.dataset.result){
+  const [u,t]=b.dataset.result.split("-").map(Number),query=$("search").value;
+  go(u,t,"push",false);flashSearchMatch(t,query);
+ }
  if(b.dataset.done){
   const k=b.dataset.done;studied.has(k)?studied.delete(k):studied.add(k);progress();
   const on=studied.has(k);b.classList.toggle("checked",on);b.setAttribute("aria-pressed",String(on));b.textContent=on?"✓ Studied":"+ Mark studied";
@@ -1848,6 +1861,58 @@ searchResults.addEventListener("click",e=>{
 $("search-clear").addEventListener("click",()=>{searchInput.value="";closeSearch();searchInput.focus();});
 document.addEventListener("click",e=>{if(!e.target.closest(".search"))closeSearch();});
 document.addEventListener("focusin",e=>{if(!e.target.closest(".search"))closeSearch();});
+let flashTimer=0,flashStart=0;
+function clearSearchFlash(){
+ clearTimeout(flashTimer);clearTimeout(flashStart);
+ document.querySelectorAll("mark.search-flash").forEach(m=>{
+  const parent=m.parentNode;m.replaceWith(document.createTextNode(m.textContent));parent.normalize();
+ });
+ document.querySelectorAll(".search-flash-title").forEach(e=>e.classList.remove("search-flash-title"));
+}
+function flashSearchMatch(topic,value){
+ clearSearchFlash();
+ const card=$("topic-"+topic);if(!card)return;
+ const words=parseSearch(value).words;
+ let target=null,best=-1;
+ if(words.length){
+  const pattern=[...words].sort((a,b)=>b.length-a.length).join("|");
+  const re=new RegExp("(?<![\\p{L}\\p{N}])("+pattern+")","giu");
+  const walker=document.createTreeWalker(card,NodeFilter.SHOW_TEXT);
+  const nodes=[];let node;
+  while(node=walker.nextNode()){
+   if(!node.parentElement||node.parentElement.closest("button,svg,.refs,mark"))continue;
+   const matches=[...node.textContent.matchAll(re)];
+   if(matches.length)nodes.push([node,matches]);
+  }
+  let count=0;
+  for(const [text,matches] of nodes){
+   if(count>=80)break;
+   const fragment=document.createDocumentFragment(),raw=text.textContent;
+   let end=0,first=null;
+   for(const m of matches){
+    if(count>=80)break;
+    fragment.append(document.createTextNode(raw.slice(end,m.index)));
+    const mark=document.createElement("mark");mark.className="search-flash";mark.textContent=m[0];
+    fragment.append(mark);if(!first)first=mark;
+    end=m.index+m[0].length;count++;
+   }
+   fragment.append(document.createTextNode(raw.slice(end)));text.replaceWith(fragment);
+   const distinct=new Set(matches.map(m=>m[0].toLowerCase())).size;
+   const score=distinct*10+(first?.closest("h3")?1:0);
+   if(first&&score>best){best=score;target=first;}
+  }
+ }
+ if(!target){
+  target=card.querySelector("h3")||card;
+  target.classList.add("search-flash-title");
+ }
+ const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ target.scrollIntoView({behavior:reduced?"instant":"smooth",block:"center"});
+ flashStart=setTimeout(()=>{
+  card.querySelectorAll("mark.search-flash").forEach(m=>m.classList.add("flash-running"));
+ },reduced?0:350);
+ flashTimer=setTimeout(clearSearchFlash,3200);
+}
 
 </script>
 </body></html>
