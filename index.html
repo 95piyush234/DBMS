@@ -40,9 +40,13 @@ main{min-width:0;padding:0 clamp(20px,4vw,65px) 50px}.top{height:72px;display:fl
 .search-hit span{font-size:12px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
 .results mark{background:#ffe5a8;color:#362b16;border-radius:2px}
 .search-empty,.search-more{padding:12px;color:var(--muted);font-size:13px}
+.back-to-top{position:fixed;right:clamp(16px,3vw,32px);bottom:clamp(16px,3vw,32px);z-index:4;width:48px;height:48px;display:grid;place-items:center;border:1px solid #438579;border-radius:50%;background:var(--teal);color:white;box-shadow:0 4px 14px #183b3640}
+.back-to-top[hidden]{display:none}
+.back-to-top:hover{background:#00564d}
+.back-to-top svg{width:24px;height:24px}
 @media(max-width:620px){.search{width:100%}.results{width:100%;max-height:55vh}.search-head{flex-wrap:wrap}}
 @media print{
- .topic-index,.related,.search{display:none!important}
+ .topic-index,.related,.search,.back-to-top{display:none!important}
  .card,.exam{break-inside:auto}
  .card h3,.exam h2{break-after:avoid}
  .exam details>p,.sources>ul{display:block!important}
@@ -67,6 +71,9 @@ main{min-width:0;padding:0 clamp(20px,4vw,65px) 50px}.top{height:72px;display:fl
 <div class="bottom"><button id="prev">← Previous unit</button><button id="next">Next unit →</button></div>
 <details class="sources"><summary>Syllabus and references</summary><ul><li>BCA 304 syllabus, PDF pages 16–17. The 12 units follow the 12 headings in the syllabus.</li><li><a href="https://www.youtube.com/watch?v=YRnjGeQbsHQ" target="_blank" rel="noopener">KnowledgeGATE · Complete DBMS in one shot</a> provides related chapter references where available.</li><li>R. Panneerselvam, <em>Database Management Systems</em>, PHI Learning. <a href="https://www.phindia.com/Books/ShowBooks/NjM/Database-Management-Systems" target="_blank" rel="noopener">Publisher catalogue</a>.</li><li><a href="https://www.postgresql.org/docs/current/tutorial.html" target="_blank" rel="noopener">PostgreSQL tutorial</a> for relational queries and transactions.</li><li><a href="https://www.ibm.com/docs/en/ims/15.5.0?topic=utilities-database-description-dbd-generation-utility" target="_blank" rel="noopener">IBM IMS documentation</a>, <a href="https://docs.tibco.com/pub/focus/9.0.4/doc/pdf/TIB_focus_8207.27.0_maintain.pdf" target="_blank" rel="noopener">FOCUS maintenance guide</a> and <a href="https://ftpdocs.broadcom.com/cadocs/0/CA%20IDMS%2018%205%20User%20Bookshelf-ENU/Bookshelf_Files/HTML/IDMS_DML_COBOL_Ref_ENU/949156.html" target="_blank" rel="noopener">IDMS DML reference</a> cover historical systems.</li><li>Detailed database security material is excluded from these notes.</li></ul></details>
 </main></div>
+<button type="button" id="back-to-top" class="back-to-top" aria-label="Back to top" title="Back to top" hidden>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
 <script>
 
 const F=(...nodes)=>["flow",...nodes];
@@ -1679,6 +1686,19 @@ window.addEventListener("beforeprint",()=>{
 });
 window.addEventListener("afterprint",()=>{printClosed.forEach(d=>d.open=false);printClosed=[];});
 render();if(location.hash)readHash();
+const backToTop=$("back-to-top");
+function updateBackToTop(){
+ backToTop.hidden=window.scrollY<Math.min(500,window.innerHeight*0.7);
+}
+window.addEventListener("scroll",updateBackToTop,{passive:true});
+window.addEventListener("resize",updateBackToTop);
+backToTop.addEventListener("click",()=>{
+ const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ $("title").setAttribute("tabindex","-1");
+ $("title").focus({preventScroll:true});
+ window.scrollTo({top:0,behavior:reduced?"instant":"smooth"});
+});
+updateBackToTop();
 
 // Search the local study notes, examples and code.
 const searchInput=$("search"),searchResults=$("results");
