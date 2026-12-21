@@ -44,6 +44,23 @@ main{min-width:0;padding:0 clamp(20px,4vw,65px) 50px}.top{height:72px;display:fl
 .back-to-top[hidden]{display:none}
 .back-to-top:hover{background:#00564d}
 .back-to-top svg{width:24px;height:24px}
+.bottom[hidden],.topic-index[hidden],.exam[hidden],[hidden]{display:none!important}
+.pyq-controls{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0 18px}
+.pyq-controls label{display:grid;gap:4px;font-size:13px;color:var(--muted);flex:1;min-width:190px}
+.pyq-controls select,.pyq-controls input{font:inherit;font-size:14px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);width:100%}
+.pyq-group{background:white;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:16px}
+.pyq-group summary,.pyq-answer summary{cursor:pointer;color:var(--teal);font-weight:650}
+.pyq-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px;margin-top:12px}
+.pyq-choice,.pyq-part{border:1px solid var(--line);border-radius:9px;padding:12px 15px}
+.pyq-choice p,.pyq-answer p{margin:8px 0;color:#304750}
+.pyq-part{margin:14px 0;background:#fbfdfb}
+.pyq-part h4{margin:0;color:var(--teal)}
+.pyq-answer{border-top:1px solid var(--line);padding-top:12px}
+.pyq-links{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:16px}
+.pyq-links b{width:100%;font-size:13px;color:var(--muted)}
+.pyq-links button{border:1px solid var(--line);background:var(--mint);color:var(--teal);border-radius:8px;padding:5px 10px;font-size:12px}
+.pyq-note{background:#fff8e9;border-left:3px solid var(--gold);padding:8px 12px}
+nav .n:has(+ b){font-size:10px}
 mark.search-flash{background:#ffe08a;color:#342400;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 mark.search-flash.flash-running,.search-flash-title{animation:search-highlight 2.7s ease-in-out both}
 @keyframes search-highlight{
@@ -53,7 +70,7 @@ mark.search-flash.flash-running,.search-flash-title{animation:search-highlight 2
 @media(prefers-reduced-motion:reduce){mark.search-flash.flash-running,.search-flash-title{animation:none}.search-flash-title{background:#ffe08a}}
 @media(max-width:620px){.search{width:100%}.results{width:100%;max-height:55vh}.search-head{flex-wrap:wrap}}
 @media print{
- .topic-index,.related,.search,.back-to-top{display:none!important}
+ .topic-index,.related,.search,.back-to-top,.pyq-controls,.pyq-links{display:none!important}
  mark.search-flash{background:transparent;color:inherit}
  .card,.exam{break-inside:auto}
  .card h3,.exam h2{break-after:avoid}
@@ -1484,6 +1501,400 @@ const examTopics=[
  [["Normalization of Reports"],["LAM for a Receipt Report","LAM for an Issue Report","LAM for a Stock Balance Report"]]
 ];
 
+// Paper labels follow the visible year and paper code in the scan.
+const pyqTopicKeys={
+ db:[1,"Definition of Database System"], components:[1,"Components of Database Management System"],
+ files:[1,"Conventional File Processing System"], drawbacks:[1,"Drawbacks of Conventional File Processing"],
+ advantages:[1,"Advantages of Database System"], economy:[1,"Economic Justification of Database Approach"],
+ system:[1,"Concept of System"], decisions:[1,"Types of Decisions"], info:[1,"Information System"],
+ infocomp:[1,"Components of an Information System"], infotype:[1,"Classification of Information Systems"],
+ mis:[1,"Management Information System (IMS in the syllabus)"], dss:[1,"Decision Support Systems (DSS)"], expert:[1,"Expert System (ES)"],
+ data:[2,"Data"], information:[2,"Information"], metadata:[2,"Metadata"], association:[2,"Association Between Files (Record Types)"],
+ one:[2,"One-to-One Association"], many:[2,"Many-to-Many Association"], multiple:[2,"Multiple Association"],
+ fileorg:[2,"File Organization"], sequential:[2,"Sequential File Organization"], indexed:[2,"Indexed Sequential File Organization"],
+ location:[3,"Location Methods"], pointers:[3,"Types of Pointer"], stack:[3,"Stack Data Structure"], queue:[3,"Queue Data Structure"],
+ tree:[3,"Tree Data Structure"], btree:[3,"B-Tree"], bplus:[3,"B+ Tree"],
+ model:[4,"Data Model"], classify:[4,"Classification of Data Models"], hierarchy:[4,"Hierarchical Data Model"],
+ network:[4,"Network Data Model"], relational:[4,"Relational Data Model"], schema:[4,"Three-Schema Architecture"],
+ er:[4,"Entity Relationship Model"], attributes:[4,"Attributes and Relationships in an ER Model"],
+ weak:[4,"Weak Entity and Participation"], ermap:[4,"Mapping an Entity Relationship Model"],
+ general:[4,"Extended ER: Generalization"], special:[4,"Extended ER: Specialization"], aggregate:[4,"Extended ER: Aggregation"],
+ design:[5,"Steps of Database Design"], requirements:[5,"Requirement Analysis"], conceptual:[5,"Design of Conceptual Data Model"],
+ physical:[5,"Design of Physical Data Model"], norm:[5,"Normalization"], anomalies:[5,"Insertion, Update and Deletion Anomalies"],
+ nf12:[5,"First and Second Normal Forms"], nf3:[5,"Third Normal Form"], bcnf:[5,"Boyce-Codd Normal Form"],
+ fd:[5,"Functional Dependencies and Keys"], cover:[5,"Canonical Cover"], nf4:[5,"Fourth Normal Form (4NF)"], nf5:[5,"Fifth Normal Form (5NF)"],
+ invoice:[5,"Normalization of Invoice Report"], views:[5,"View Integration"],
+ implementation:[6,"Implementation Design"], guidelines:[6,"Guidelines for Mapping Conceptual Data Model into a Desired Logical Data Model"],
+ maprel:[6,"Mapping Conceptual Data Model into Relational Data Model"], mapnet:[6,"Mapping Conceptual Data Model into Network Data Model"],
+ maphier:[6,"Mapping Conceptual Data Model into Hierarchical Data Model"], dad:[6,"Database Action Diagram (DAD)"],
+ algebra:[9,"Relational Algebra"], select:[9,"Selection Command"], project:[9,"Projection Command"], sets:[9,"Set Operations and Join"],
+ union:[9,"Union Command"], difference:[9,"Difference Command"], product:[9,"Cartesian Product"], join:[9,"Join Command"],
+ calculus:[9,"Relational Calculus"], tuple:[9,"Tuple Relational Calculus"], domain:[9,"Domain Relational Calculus"],
+ language:[9,"Relational Database Languages"], sql:[9,"Interactive SQL"], ddl:[9,"Interactive SQL DDL"], dml:[9,"Interactive SQL DML"],
+ sqljoin:[9,"Joins and Aggregate Functions in SQL"], create:[9,"CREATE TABLE"], alter:[9,"ALTER TABLE"], drop:[9,"DROP TABLE"],
+ insert:[9,"INSERT Command"], update:[9,"UPDATE Command"], delete:[9,"DELETE Command"], selectsql:[9,"SELECT Command"],
+ dba:[10,"Database Administration (DBA)"], concurrent:[10,"Concurrency Control"], access:[10,"Problem of Concurrent Access"],
+ locks:[10,"Resource Locking"], deadlock:[10,"Deadlock / Deadly Embrace"], acid:[10,"Transactions and ACID Properties"],
+ states:[10,"Transaction States"], recovery:[10,"Database Recovery"], undo:[10,"Backward Recovery"], redo:[10,"Forward Recovery"],
+ log:[10,"Immediate Log-Based Recovery"], shadow:[10,"Shadow Paging"]
+};
+const pyqPapers=[];
+function paper(year,code,pages,questions,choices=[]){
+ pyqPapers.push({year,code,pages,questions,choices});
+}
+// Long-answer format: number, question, study keys, optional worked solution.
+// Choice format: subpart, question, answer, explanation. A null answer marks an excluded item.
+paper("2008","BT-23/4","1–4",[
+ ["2","Define a database. Compare it with a conventional file system and explain the main DBMS functions.","db files drawbacks components advantages"],
+ ["3","Discuss three-tier database architecture and the levels of abstraction.","schema","tiers"],
+ ["4","Explain hierarchical, network and relational models with examples. Discuss advantages of the relational model.","model hierarchy network relational"],
+ ["5","Explain implementation design, mapping guidelines and the role of a database action diagram.","implementation guidelines maprel mapnet maphier dad"],
+ ["6","What is an RDBMS? Explain Codd's rules for relational data manipulation.","relational language","codd"],
+ ["7","Explain relational algebra and calculus, including selection, projection, join, division, product and set operations.","algebra select project join product sets calculus","division"],
+ ["8","Describe the DBA's functions, concurrency control and database recovery.","dba concurrent recovery"],
+ ["9(a)","Write a short note on decision support systems.","dss"],
+ ["9(b)","Write a short note on file association.","association one many multiple"],
+ ["9(c)","Write a short note on ER diagrams.","er attributes weak"],
+ ["9(d)","Write a short note on schema refinement.","norm fd nf12 nf3"]
+],[
+ ["1(i)","Which is not normally an information-system element?","Money","People, procedures and data are standard components. Money may be a resource but is not usually listed as a system component."],
+ ["1(ii)","What is the smallest unit of data in the relational model?","Data value","A value occupies an attribute position in a tuple."],
+ ["1(iii)","Which model is independent of DBMS software and hardware?","Conceptual model","The conceptual description expresses the subject area without choosing storage details."],
+ ["1(iv)","Which model explicitly represents constraints in the given classification?","Object-based model","Object-based conceptual models can express structural and participation constraints."],
+ ["1(v)","How are entities drawn in a traditional ER diagram?","Rectangle","Chen notation uses rectangles for entities, ovals for attributes and diamonds for relationships."],
+ ["1(vi)","What is the process of forming subgroups within an entity set?","Specialization","A supertype is divided into subtypes with distinguishing properties."],
+ ["1(vii)","Every BCNF relation is also in which normal form?","3NF","BCNF imposes the stronger determinant condition, so it implies 3NF."],
+ ["1(viii)","Which statement category includes SELECT?","DML (often called DQL)","SELECT retrieves rows. Some teaching schemes classify retrieval separately as DQL."]
+]);
+paper("2012","HY-10/3","5–8",[
+ ["2","Discuss types of database architecture with examples.","schema","tiers"],
+ ["3(a)","Differentiate single-valued and multivalued attributes with examples.","attributes","attributesCompare"],
+ ["3(b)","Differentiate simple and composite attributes with examples.","attributes","attributesCompare"],
+ ["4","Explain the rules for converting an ER model into a relational schema.","ermap maprel weak"],
+ ["5","What is mapping cardinality? Explain its types with examples.","one association many"],
+ ["6","Explain lossless decomposition and second normal form with an example.","fd nf12","lossless"],
+ ["7","Discuss measures for maintaining security in a data centre.","","excluded"],
+ ["8(a)","Write a short note on database keys.","fd","keys"],
+ ["8(b)","Write a short note on aggregation.","aggregate"],
+ ["9(a)","Explain concurrent-access anomalies with examples.","concurrent access locks"],
+ ["9(b)","Describe the role of a DBA.","dba"]
+],[
+ ["1(i)","A DBMS is what?","Software","A DBMS is software that defines, stores, retrieves and manages database data."],
+ ["1(ii)","How many views may exist at the view level?","Many views","Different applications can have different external schemas."],
+ ["1(iii)","Which user is associated with the logical level in the given choices?","DBA","The DBA and designers work with the logical schema. Sophisticated users may also query logical structures, so wording is broad."],
+ ["1(iv)","What does a data dictionary contain?","Data about data","It describes schemas, attributes and other metadata."],
+ ["1(v)","How many Codd rules are usually named?","12","Rules 1–12 are the usual count; rule 0 is a separate foundation rule."],
+ ["1(vi)","Which command is DDL?","ALTER","ALTER changes a schema definition."],
+ ["1(vii)","How is a superkey related to a candidate key?","A candidate key is a minimal superkey","A primary key is also a superkey. The paper's single-choice wording allows more than one defensible option."],
+ ["1(viii)","What does transaction atomicity mean?","An incomplete transaction is cancelled","All operations of the transaction succeed together or are undone."]
+]);
+paper("2014","ZH-28/4","9–12",[
+ ["2","Define an information system, its components and types.","info infocomp infotype mis dss expert"],
+ ["3","Compare logical and physical data independence. Which is harder to achieve, and why?","schema","independence"],
+ ["4","Explain the three-schema architecture and the need for mappings.","schema","independence"],
+ ["5(a)","Describe the query processor.","components","queryProcessor"],
+ ["5(b)","Describe an external view.","schema"],
+ ["6","What problems arise from redundancy? Can a database approach eliminate it completely?","anomalies norm","redundancy"],
+ ["7","Explain arithmetic operations in SQL with examples.","sql","arithmetic"],
+ ["8","List Codd's rules and explain any four.","relational","codd"],
+ ["9","Explain the steps of database design.","design requirements conceptual implementation physical"],
+ ["10","How does normalization improve database design?","norm anomalies nf12 nf3"]
+],[
+ ["1(a)","Which software defines and stores a database and supports queries and reports?","DBMS","The DBMS provides the facilities used to define and manage stored data."],
+ ["1(b)","What is a database of linked tables called?","Relational database","Tables are related through matching key values."],
+ ["1(c)","Which listed problems occur in file management?","All of the above","Updating repeated files is difficult, redundancy is common and programs may depend on file layout."],
+ ["1(d)","What is a tuple?","A row or record","A tuple is one ordered collection of attribute values in a relation."],
+ ["1(e)","At which level is a data-flow diagram a basic system component?","Logical system model (likely intended)","A logical DFD describes movement and processing of data. The scan's wording is incomplete."],
+ ["1(f)","Which command removes rows from CUSTOMER?","DELETE FROM Customer","A WHERE clause can select the rows. Without it, all rows are deleted."],
+ ["1(g)","What does ON UPDATE CASCADE maintain?","Referential integrity","When a referenced key changes, the corresponding foreign-key values are updated."],
+ ["1(h)","What is the written order of SELECT, FROM and WHERE?","SELECT, FROM, WHERE","For example, SELECT Name FROM Student WHERE DeptID = 2."]
+]);
+paper("2015","2015-304","13",[
+ ["2","Compare databases and traditional files. Which is more useful for a modern information system?","db files drawbacks advantages"],
+ ["3","What is metadata and why is it needed?","metadata db"],
+ ["4","Define a data model and discuss the important models.","model hierarchy network relational"],
+ ["5","Describe the normal procedure for mapping an ER schema to a relational schema.","ermap maprel weak"],
+ ["6","Differentiate the keys used in an RDBMS and explain their uses.","fd","keys"],
+ ["7","Explain JOIN and its different types.","join sqljoin","joins"],
+ ["8","What is denormalization? When is it useful?","norm","denormalize"],
+ ["9","Explain SQL DML statements with syntax and examples.","dml insert update delete selectsql"],
+ ["10(a–b)","Explain authentication and authorization.","","excluded"],
+ ["10(c–d)","Explain concurrency and recovery.","concurrent access recovery undo redo"]
+]);
+paper("2016","2016-304","13",[
+ ["2","Explain a decision support system and its significance.","dss decisions"],
+ ["3","Define a DBMS and explain its components.","db components"],
+ ["4","What is data independence? Explain its important types.","schema","independence"],
+ ["5","Explain ER diagrams and their significance in database design.","er attributes ermap"],
+ ["6","Compare primary and foreign keys and their role in integrity.","fd ermap","keys"],
+ ["7","Explain functional dependencies and their types with examples.","fd cover","dependencies"],
+ ["8","Why normalize a database? Explain the normal forms.","norm anomalies nf12 nf3 bcnf nf4"],
+ ["9","Explain SQL DDL statements with syntax and examples.","ddl create alter drop"],
+ ["10(a)","Write a short note on expert systems.","expert"],
+ ["10(b)","Write a short note on database action diagrams.","dad"],
+ ["10(c)","Write a short note on management information systems.","mis"],
+ ["10(d)","Write a short note on deadlock.","deadlock"]
+]);
+paper("2017","2017-304","13",[
+ ["2","Is the database approach better than a file system? Explain.","db files drawbacks advantages"],
+ ["3","Define relational algebra and explain its operators.","algebra select project sets join product","operators"],
+ ["4","Explain normalization and the first, second and third normal forms.","norm nf12 nf3"],
+ ["5","Explain database security and the DBA's access-control role.","","excluded"],
+ ["6","Explain forward and backward database recovery.","recovery undo redo log"],
+ ["7","What is ER modeling? Compare it with SQL and illustrate relationship types.","er attributes one many ermap","erSql"],
+ ["8","Explain the components and functions of a DBMS.","components db"],
+ ["9","Explain DDL and DML commands with examples.","ddl create alter dml insert selectsql"],
+ ["10(a)","Explain DBA.","dba"],
+ ["10(b)","Explain DSS.","dss"],
+ ["10(c)","Explain RDBMS.","relational language"],
+ ["10(d)","Explain data integrity.","","integrity"]
+]);
+paper("2017","ZH-28/4 · printed 2017, marked 2018 misprint","14–17",[
+ ["2","Explain database elements with a diagram.","db data metadata association"],
+ ["3","Explain ER components and draw three ER views of a library.","er attributes weak","library"],
+ ["4","Explain data abstraction with a diagram.","schema","independence"],
+ ["5","State Codd's rules and explain physical and logical independence.","relational schema","codd"],
+ ["6","Normalize the publishing-company book data described in the question.","fd invoice nf12 nf3","books"],
+ ["7","What are nested subqueries? Explain with examples.","sql selectsql","subquery"],
+ ["8","Explain SUM, AVG, MIN and MAX with examples.","sqljoin","functions"],
+ ["9","Compare lossy and lossless join decomposition.","fd norm","lossless"]
+],[
+ ["1(a)","What separates physical storage from logical data representation?","Schema","A schema describes the organization at a specified level."],
+ ["1(b)","Which of table, view and trigger is a database object?","All of these","Each can be a database object."],
+ ["1(c)","What does DML stand for?","Data Manipulation Language","DML statements work with stored rows. None of the printed expansions matches."],
+ ["1(d)","A table can have only one of which key?","Primary key","A table has at most one primary-key constraint, which may contain several columns."],
+ ["1(e)","Which set-operation statement is generally true?","A − B need not equal B − A","Difference is not commutative. Union and intersection are commutative."],
+ ["1(f)","Which symbol denotes rename in relational algebra?","ρ (rho)","Rename changes relation or attribute names."],
+ ["1(g)","Which of CREATE, ALTER, DROP and SELECT is not DDL?","SELECT","SELECT retrieves data."],
+ ["1(h)","Expand PKI.","","excluded"]
+]);
+paper("2019","WC-4/3","18–21",[
+ ["2","Define a DBMS, explain why it is needed and describe its advantages.","db components advantages drawbacks"],
+ ["3","What is data administration? Explain the DBA's responsibilities.","dba design"],
+ ["4","Explain DDL and DML commands with examples.","ddl create alter dml insert update delete selectsql"],
+ ["5","Explain the database models with advantages and disadvantages.","hierarchy network relational","modelCompare"],
+ ["6","Define normalization and its objectives. Explain 2NF, 3NF and 4NF.","norm nf12 nf3 nf4"],
+ ["7","Define relational algebra and its uses. Which operators are specific to relational databases?","algebra select project join sets","operators"],
+ ["8","Describe database recovery and the recovery techniques provided by a DBMS.","recovery undo redo log shadow"],
+ ["9(a)","Write a short note on DSS.","dss"],
+ ["9(b)","Write a short note on file organization.","fileorg sequential indexed"],
+ ["9(c)","Write a short note on data structures.","stack queue tree pointers"],
+ ["9(d)","Write a short note on concurrency control.","concurrent access locks"],
+ ["9(e)","Write a short note on database design.","design requirements conceptual physical"],
+ ["9(f)","Write a short note on SQL.","sql ddl dml"]
+],[
+ ["1(a)","Which listed items are advantages of a DBMS?","","excluded"],
+ ["1(b)","Which listed items are database elements?","All of these","The options describe data, relationships, constraints and schema."],
+ ["1(c)","What are relations called in the relational model?","Tables","A relation is represented as a table; its rows are tuples."],
+ ["1(d)","Which language describes the database schema?","DDL","Data definition language specifies schema objects."],
+ ["1(e)","How are attributes drawn in Chen ER notation?","Ellipse","An attribute is shown as an oval connected to an entity or relationship."],
+ ["1(f)","Which is not a usual deadlock-handling strategy?","Deadlock annihilation","Prevention, detection and recovery are recognized approaches."],
+ ["1(g)","What contains descriptions of database data?","Data dictionary","The dictionary stores metadata."],
+ ["1(h)","Who introduced the ER model?","Peter Chen","The entity-relationship model is associated with Peter P. Chen."]
+]);
+paper("2020","TJ-178/2","22–25",[
+ ["2","Define file processing and explain its disadvantages compared with a DBMS.","files drawbacks advantages"],
+ ["3","What is deadlock? Explain detection and recovery.","deadlock locks","deadlock"],
+ ["4","Which DBMS components manage transactions and concurrency?","components concurrent acid","transactionManager"],
+ ["5","What is SQL? Explain its salient features.","sql ddl dml"],
+ ["6","Explain database models with advantages and disadvantages.","hierarchy network relational","modelCompare"],
+ ["7","What is ER modeling? Explain its components.","er attributes weak"],
+ ["8","Define a stack and describe its operations.","stack","stackOps"],
+ ["9(a)","Explain SELECT with an example.","selectsql"],
+ ["9(b)","Explain DROP TABLE with an example.","drop"],
+ ["9(c)","Explain ALTER TABLE with an example.","alter"],
+ ["10(a)","Write a short note on MIS.","mis"],
+ ["10(b)","Write a short note on data and information.","data information"],
+ ["10(c)","Write a short note on DAD.","dad"],
+ ["10(d)","Write a short note on conceptual data model design.","conceptual"],
+ ["10(e)","Write a short note on relational algebra.","algebra select project"]
+],[
+ ["1(a)","Which are database elements: data, relationships or constraints?","All of these","A database model describes all three."],
+ ["1(b)","What is the smallest unit of data in the relational model?","Data value","A value occupies an attribute position in a tuple."],
+ ["1(c)","Which listed SQL data type is valid?","CHARACTER, NUMERIC and FLOAT","All three are valid SQL types. The question has more than one correct option."],
+ ["1(d)","Which statement is not DCL?","","excluded"],
+ ["1(e)","Which shape represents an entity in an ER diagram?","Rectangle","Chen notation uses a rectangle for an entity."],
+ ["1(f)","Which structure represents a relation?","Table","Rows represent tuples and columns represent attributes."],
+ ["1(g)","What is information about data called?","Metadata","A column's type and name are examples."],
+ ["1(h)","What must be identified when building a data model?","Entities, relationships and attributes","All three describe the modeled subject."]
+]);
+paper("2023","BH-574","26–29",[
+ ["2","Explain 1NF, 2NF, 3NF and BCNF with examples.","norm nf12 nf3 bcnf"],
+ ["3","Explain the types of data models used in a DBMS.","model hierarchy network relational"],
+ ["4","Compare traditional file systems and the database approach.","files drawbacks db advantages"],
+ ["5","Explain the basic set operations used in relational algebra with examples.","algebra union difference product","setops"],
+ ["6","Explain insertion, update and deletion anomalies with examples.","anomalies norm"],
+ ["7","Explain domain, primary-key and integrity constraints with examples.","fd ermap","integrity"],
+ ["8","State the different database languages.","language ddl dml","databaseLanguages"],
+ ["9(a)","Write a short note on functional dependencies.","fd cover"],
+ ["9(b)","Write a short note on ER diagrams.","er attributes"],
+ ["9(c)","Write a short note on metadata.","metadata"],
+ ["9(d)","Write a short note on referential integrity.","ermap","integrity"]
+],[
+ ["1(a)","Which schema is most important to application programmers?","External level","An external schema describes the view used by an application."],
+ ["1(b)","Rollback is which kind of statement?","TCL","ROLLBACK ends a transaction by undoing its uncommitted changes."],
+ ["1(c)","What does SQL stand for?","Structured Query Language","SQL is the standard language used to define and query relational data."],
+ ["1(d)","Which language describes a database schema?","DDL","Data definition language describes database structures."],
+ ["1(e)","How is a relationship drawn in Chen ER notation?","Diamond","A diamond represents a relationship."],
+ ["1(f)","Which qualifier removes duplicate result rows?","DISTINCT","SELECT DISTINCT returns unique result rows."],
+ ["1(g)","Which command reverses a GRANT?","","excluded"],
+ ["1(h)","What is a column of a relation called?","Attribute","Each attribute has a name and a domain."]
+]);
+paper("2023","TL-34/2","30–33",[
+ ["2","Compare databases and traditional files. Which is more useful today and why?","db files drawbacks advantages"],
+ ["3","What is metadata and why is it needed?","metadata db"],
+ ["4","Explain SQL joins with examples and suitable use cases.","sqljoin join product","joins"],
+ ["5","Define data models and discuss the important models.","model hierarchy network relational"],
+ ["6","Describe the normal procedure for converting an ER schema into a relational schema.","ermap maprel weak"],
+ ["7","Differentiate keys in a relational database and explain their usage criteria.","fd ermap","keys"],
+ ["8","Normalize the given Order ID, Customer Name, Product Name, Product Price and Quantity table to 3NF.","fd nf12 nf3","orders"],
+ ["9(a)","Explain authentication and authorization.","","excluded"],
+ ["9(b)","Explain concurrency and recovery.","concurrent recovery undo redo"]
+],[
+ ["1(a)","Which representation is best for attributes in a large database?","Relational representation (likely intended)","The wording is ambiguous. A relational schema names attributes as columns; the scan does not define the competing representations."],
+ ["1(b)","What is viewing a cross-tab with one attribute fixed called?","Slicing","A slice fixes one dimension value of a multidimensional data set."],
+ ["1(c)","What helps reduce repeated disk-to-memory block transfers?","Buffer","A buffer holds pages in memory for reuse."],
+ ["1(d)","Which activity is less characteristic of transaction processing?","Producing summary or exception reports","Routine transaction processing records business events. Summaries are typically analytical outputs."],
+ ["1(e)","What does a data warehouse primarily support?","OLAP","A warehouse is designed for analytical queries over accumulated data."],
+ ["1(f)","Which SQL keyword names the referenced table in a foreign key?","REFERENCES","A foreign-key definition refers to a key using REFERENCES."],
+ ["1(g)","Which normal form addresses multivalued dependencies?","4NF","Fourth normal form deals with nontrivial multivalued dependencies."],
+ ["1(h)","The scan does not show a complete eighth subquestion.","Unclear","Check the original paper before relying on a guessed answer."]
+]);
+const pyqChoiceTopics=[
+ ["infocomp","data","schema","model","er","special","bcnf","dml"],
+ ["db","schema","schema","metadata","relational","ddl","fd","acid"],
+ ["db","relational","drawbacks","relational","conceptual","delete","ermap","selectsql"],
+ [],[],
+ [],
+ ["schema","db","dml","fd","difference","algebra","ddl",""],
+ ["","model","relational","ddl","attributes","deadlock","metadata","er"],
+ ["association","data","sql","", "er","relational","metadata","model"],
+ ["schema","acid","sql","ddl","er","selectsql","","attributes"],
+ ["relational","","physical","acid","","ermap","nf4",""]
+];
+
+// Worked extensions for questions requiring more than a single topic note.
+const pyqSolutions={
+ tiers:{
+  paragraphs:[
+   "Three-tier application architecture separates presentation, application logic and data management. The presentation tier accepts input and displays results. The application tier applies the rules of the task and requests data. The data tier stores the database and executes the requests.",
+   "For a college fee portal, a student enters a payment in the browser. The application calculates the amount due and requests the relevant records from the DBMS. The DBMS returns the result and the application prepares the receipt.",
+   "The three-schema architecture is a separate description of abstraction. External schemas describe individual views, the conceptual schema describes the complete logical structure, and the internal schema describes storage. Mappings connect the levels."
+  ],code:"Presentation → Application logic → Database tier\nExternal views ↔ Conceptual schema ↔ Internal schema"
+ },
+ independence:{
+  paragraphs:[
+   "Physical data independence allows changes to the internal schema while the conceptual schema remains stable. Changing a file organization or adding an index can leave the logical tables and applications unchanged.",
+   "Logical data independence allows changes to the conceptual schema while existing external views remain usable. For example, a student relation can be split into Student and Department while a view reconstructs the former columns.",
+   "Logical independence is generally harder to achieve because applications depend on the meaning and structure of their views. Mappings can preserve many existing views, but a change that removes information may require application changes."
+  ],code:"External views\n      ↕ external–conceptual mapping\nConceptual schema\n      ↕ conceptual–internal mapping\nInternal schema"
+ },
+ queryProcessor:{paragraphs:[
+  "The query processor parses a statement, checks its references against the catalog and translates it into an internal representation. The optimizer compares alternative plans using estimates such as row counts and available access paths.",
+  "The execution component carries out the chosen plan and returns the result. For a query selecting students in department 2, the plan might scan Student or use an index on DeptID. The choice depends on the estimated cost."
+ ]},
+ redundancy:{paragraphs:[
+  "Redundancy means storing the same fact in several places. Repeating a department name in every student row consumes space and creates a risk that one copy will be updated while another remains unchanged.",
+  "A normalized design stores Department separately and references it from Student. Some repetition remains necessary, such as foreign-key values connecting related rows. Replicas, indexes and materialized summaries may also deliberately repeat information for operational reasons."
+ ]},
+ arithmetic:{paragraphs:["SQL expressions use addition (+), subtraction (−), multiplication (*) and division (/). Many systems also support a remainder operator or function. The result type and division behavior depend on the DBMS and operand types."],
+  code:"SELECT Price, Quantity,\n       Price * Quantity AS Total,\n       Price * Quantity - Discount AS Net\nFROM OrderLine;\n\n-- Use a decimal operand for a fractional result where needed\nSELECT 5.0 / 2 AS Half;"},
+ codd:{paragraphs:[
+  "Codd described twelve rules numbered 1–12, together with foundation rule 0. Rule 0 requires a relational system to manage data through its relational capabilities.",
+  "1. Information rule: information is represented as values in tables. 2. Guaranteed access: a value can be identified by relation name, key and attribute name. 3. Systematic treatment of nulls: missing or inapplicable values have a consistent representation. 4. Relational catalog: the catalog is represented in a form that can be queried relationally.",
+  "5. Comprehensive data sublanguage: at least one language supports defining and manipulating the database. 6. View updating: theoretically updatable views should be updatable. 7. Set-level operations: insertion, update and deletion can act on sets. 8. Physical independence: storage changes should not require application changes.",
+  "9. Logical independence: appropriate logical changes should preserve applications. 10. Integrity independence: constraints are described in the database. 11. Distribution independence: distributing data should not require application changes. 12. Non-subversion: lower-level access should not bypass relational integrity rules."
+ ]},
+ division:{paragraphs:[
+  "Division answers a ‘for all’ question. Let Enrolled(Student, Course) contain enrollment pairs and Required(Course) contain the required courses. Enrolled ÷ Required returns students enrolled in every required course.",
+  "Suppose A takes DBMS and SQL, while B takes only DBMS. If Required contains DBMS and SQL, the result is A. One way to express the operation is to find candidate students, form their product with Required, subtract existing enrollment pairs, and remove students with a missing pair."
+ ],code:"Enrolled = {(A, DBMS), (A, SQL), (B, DBMS)}\nRequired = {DBMS, SQL}\nEnrolled ÷ Required = {A}\n\nMissing = (πStudent(Enrolled) × Required) − Enrolled\nResult = πStudent(Enrolled) − πStudent(Missing)"},
+ attributesCompare:{paragraphs:[
+  "A single-valued attribute has one value for each entity occurrence under the stated rules. A student has one date of birth. A multivalued attribute may have several values, such as a student's telephone numbers.",
+  "A simple attribute is treated as indivisible for the model, such as a student number. A composite attribute has meaningful components, such as Address containing Street, City and PostalCode. An attribute can be composite and multivalued at the same time."
+ ]},
+ lossless:{paragraphs:[
+  "A decomposition is lossless if joining the projected relations reconstructs exactly the original relation. For a binary decomposition R into R1 and R2, a sufficient and necessary test under functional dependencies is that the common attributes determine R1 or R2.",
+  "Consider Enrollment(StudentID, CourseID, StudentName, Grade), with key (StudentID, CourseID) and StudentID → StudentName. Separate Student(StudentID, StudentName) and Enrollment(StudentID, CourseID, Grade). Their common StudentID determines the Student relation, so the join is lossless.",
+  "The original relation violates 2NF because StudentName depends on part of the composite key. The decomposition removes that partial dependency. Check other candidate keys and dependencies before concluding that every resulting relation is in 2NF."
+ ]},
+ keys:{paragraphs:[
+  "A superkey is any attribute set that uniquely identifies a row. A candidate key is a minimal superkey. One candidate key is selected as the primary key, and the others are alternate keys. A composite key contains more than one attribute.",
+  "A foreign key references a candidate or unique key in another relation or in the same relation. It expresses a relationship and maintains referential integrity when the constraint is enforced.",
+  "For Student(StudentID, Email, DeptID), assume StudentID and Email are each unique. Both are candidate keys. StudentID may be selected as primary. DeptID can reference Department(DeptID). A StudentID–CourseID pair can identify an enrollment."
+ ]},
+ dependencies:{paragraphs:[
+  "X → Y means that any two tuples agreeing on X must agree on Y. A trivial dependency has Y contained in X. A full dependency requires all of X to determine Y. A partial dependency holds through a proper subset of X.",
+  "A transitive dependency arises when X determines Y and Y determines Z. In StudentID → DeptID and DeptID → DeptName, StudentID determines DeptName through DeptID. These dependencies guide key discovery and normalization."
+ ]},
+ joins:{paragraphs:[
+  "A join combines rows from two sources using a matching condition. INNER JOIN returns matching rows. LEFT JOIN also retains every left row, filling unmatched right columns with nulls. RIGHT JOIN is the corresponding right-side form. FULL OUTER JOIN retains unmatched rows from both sides.",
+  "A cross join forms every pair. A self join uses two aliases of the same table, such as an employee and supervisor. Choose an outer join when unmatched rows must appear, and an inner join when only matches are required."
+ ],code:"SELECT s.Name, d.DeptName\nFROM Student AS s\nJOIN Department AS d ON s.DeptID = d.DeptID;\n\nSELECT d.DeptName, s.Name\nFROM Department AS d\nLEFT JOIN Student AS s ON s.DeptID = d.DeptID;"},
+ denormalize:{paragraphs:[
+  "Denormalization deliberately stores some derived or repeated information to reduce the work needed for a frequent query. A monthly summary table can store totals that would otherwise be calculated from many payment rows.",
+  "The design must define how the summary is refreshed and how consistency is checked. First measure the workload and consider indexes or query changes. Repetition adds storage and update work, so the trade-off should be justified."
+ ]},
+ erSql:{paragraphs:[
+  "ER modeling is a conceptual design method. It identifies entities, attributes and relationships before tables are created. SQL is a language used to define, query and change a relational database.",
+  "For Student and Course, an ER diagram can show a many-to-many enrollment relationship. In SQL, the corresponding implementation can use Student, Course and Enrollment tables with keys connecting the rows."
+ ],code:"[Student]  M ── enrolls ── N  [Course]\n\nStudent(StudentID, Name)\nCourse(CourseID, Title)\nEnrollment(StudentID, CourseID, Grade)"},
+ library:{paragraphs:[
+  "A library model must distinguish a book title from a physical copy. A member borrows a copy through a loan. Each loan records the issue and return dates. A title can have many copies, and a member can have many loans over time.",
+  "Three useful ER views are the title-and-copy structure, the borrowing relationship, and the author-and-title relationship. The combined model connects these views through their identifiers."
+ ],code:"[Book] 1 ── has ── N [Copy]\n[Member] 1 ── makes ── N [Loan] N ── concerns ── 1 [Copy]\n[Author] M ── writes ── N [Book]\n\nBook(BookID, Title)\nCopy(CopyID, BookID)\nLoan(LoanID, MemberID, CopyID, IssuedOn, ReturnedOn)\nBookAuthor(BookID, AuthorID)"},
+ books:{paragraphs:[
+  "Start by identifying the book and branch facts. ISBN identifies an edition under the usual assumption. Title, page count and binding type depend on ISBN if each binding is a separate edition. A branch has its own identifier and location. Author names may repeat across books.",
+  "Separate Book, Author, BookAuthor, Branch and any branch-stock relation. If each book can have several authors, BookAuthor records the association. Managers and departments should be separate only if the requirements require those facts. The scan does not give complete dependencies, so these assumptions must be checked."
+ ],code:"Book(ISBN PK, Title, Pages, Binding)\nAuthor(AuthorID PK, Name)\nBookAuthor(ISBN FK, AuthorID FK, PK(ISBN, AuthorID))\nBranch(BranchID PK, City)\nStock(BranchID FK, ISBN FK, Quantity, PK(BranchID, ISBN))"},
+ subquery:{paragraphs:[
+  "A subquery is a query nested inside another statement. An uncorrelated subquery can be evaluated independently. A correlated subquery refers to a value from the outer query and is evaluated with respect to that outer row.",
+  "The example compares each salary with the average salary. The inner query returns one value; the outer query retains employees above that value. An IN subquery can return several values, while EXISTS tests whether a matching row exists."
+ ],code:"SELECT Name FROM Employee\nWHERE Salary > (SELECT AVG(Salary) FROM Employee);\n\nSELECT Name FROM Student AS s\nWHERE EXISTS (SELECT 1 FROM Enrollment AS e\n              WHERE e.StudentID = s.StudentID);"},
+ functions:{paragraphs:[
+  "SUM adds non-null numeric values, AVG calculates their average, MIN returns the smallest value and MAX returns the largest. These aggregate functions can summarize an entire input or each group formed by GROUP BY.",
+  "For amounts 100, 200 and 300, the sum is 600, the average is 200, the minimum is 100 and the maximum is 300. Most SQL aggregate functions ignore null inputs. COUNT(*) counts rows."
+ ],code:"SELECT DeptID, SUM(Amount), AVG(Amount),\n       MIN(Amount), MAX(Amount)\nFROM Payment\nGROUP BY DeptID;"},
+ stackOps:{paragraphs:[
+  "A stack follows last-in, first-out order. PUSH adds an item to the top, POP removes the top item, and PEEK reads it without removing it. An empty stack cannot be popped. A fixed-size stack may overflow when a push exceeds its capacity.",
+  "After pushing A, B and C, the top is C. A pop returns C and leaves B on top. A second pop returns B."
+ ],code:"Push A → [A]\nPush B → [A, B]  top=B\nPush C → [A, B, C]  top=C\nPop    → [A, B]  returned C"},
+ orders:{paragraphs:[
+  "The question lists OrderID, CustomerName, ProductName, ProductPrice and Quantity. Assume an order can contain several products and a product can occur in several orders. A line is identified by (OrderID, ProductID), or by (OrderID, LineNo) if a product can repeat.",
+  "Introduce CustomerID and ProductID when names are not unique. Put customer details in Customer, product details in Product, order details in Orders and quantity in OrderLine. If price is the price actually charged, retain it on the line as UnitPrice; if it is a current catalog price, store it in Product.",
+  "The resulting relations avoid partial dependencies and transitive dependencies under the stated assumptions. Join Orders to Customer and OrderLine to Product to reconstruct the report."
+ ],code:"Customer(CustomerID PK, CustomerName)\nProduct(ProductID PK, ProductName, CurrentPrice)\nOrders(OrderID PK, CustomerID FK)\nOrderLine(OrderID FK, ProductID FK, Quantity, UnitPrice,\n          PK(OrderID, ProductID))"},
+ integrity:{paragraphs:[
+  "A domain constraint restricts an attribute to permitted values, such as Quantity being a positive integer. A primary key uniquely identifies each row and cannot be null. Referential integrity requires a non-null foreign key to match a referenced key.",
+  "For example, Student.DeptID may reference Department.DeptID. A student cannot refer to a department that does not exist when the foreign-key constraint is enforced. A CHECK constraint can express a condition such as Quantity > 0."
+ ],code:"CREATE TABLE Department (DeptID INTEGER PRIMARY KEY);\nCREATE TABLE Student (\n  StudentID INTEGER PRIMARY KEY,\n  DeptID INTEGER REFERENCES Department(DeptID)\n);"},
+ deadlock:{paragraphs:[
+  "A deadlock occurs when transactions wait in a cycle for resources held by one another. If T1 holds A and waits for B while T2 holds B and waits for A, neither can proceed.",
+  "A wait-for graph represents transactions as nodes and waiting relationships as directed edges. A cycle indicates a deadlock under the usual lock-wait model. The DBMS can select a victim, roll it back, release its locks and retry it later."
+ ],code:"T1 holds A, waits for B → T2\nT2 holds B, waits for A → T1\nWait-for cycle: T1 → T2 → T1"},
+ transactionManager:{paragraphs:[
+  "The transaction manager coordinates transaction start, commit and rollback. The concurrency-control component determines how overlapping operations interact. The recovery component uses logs and transaction outcomes to restore a consistent state after failure.",
+  "The buffer manager moves pages between memory and storage. The components cooperate so that transaction changes and recovery records are handled in the required order."
+ ]},
+ modelCompare:{paragraphs:[
+  "A hierarchy organizes records as a parent-child tree. It supports predictable paths efficiently but represents many-to-many relationships awkwardly. A network model uses owner-member sets and can represent multiple paths, although navigation becomes more complex.",
+  "A relational model represents facts in tables and connects them by keys. Declarative queries allow the DBMS to choose an access plan. Joins can express many relationships, while good key design and normalization are needed to avoid unnecessary repetition."
+ ]},
+ operators:{paragraphs:[
+  "Relational algebra is a formal language for expressing operations on relations. Each operation produces a relation. Selection filters tuples and projection chooses attributes. Rename gives a relation or attribute a new name for use in an expression.",
+  "Union, intersection and difference combine compatible relations. Cartesian product forms every pair of tuples. A join combines tuples that satisfy a matching condition. Division expresses a requirement that holds for every value in another relation.",
+  "Selection, projection, join and division are especially associated with the relational model. Union, intersection, difference and product are adapted from set theory. Derived operations can be expressed using primitive operations."
+ ],code:"σDeptID=2(Student)       -- filter rows\nπName(Student)          -- choose columns\nStudent ⋈ Department      -- match shared keys\nρS(Student)              -- rename Student to S"},
+ setops:{paragraphs:[
+  "Union returns tuples appearing in either compatible relation. Intersection returns tuples common to both. Difference returns tuples in the first relation that do not occur in the second. The order matters for difference.",
+  "Cartesian product pairs each tuple of one relation with each tuple of the other. If R has m rows and S has n rows, R × S has m × n rows. Union, intersection and difference require compatible attributes and domains."
+ ],code:"R = {1, 2, 3}; S = {2, 4}\nR ∪ S = {1, 2, 3, 4}\nR ∩ S = {2}\nR − S = {1, 3}; S − R = {4}\n{A, B} × {1, 2} = {(A,1), (A,2), (B,1), (B,2)}"},
+ databaseLanguages:{paragraphs:[
+  "Data definition language describes structures with statements such as CREATE and ALTER. Data manipulation language works with rows using INSERT, UPDATE and DELETE. SELECT retrieves data and is often classified as data query language.",
+  "Transaction control statements group changes and determine their outcome. COMMIT completes a transaction and ROLLBACK cancels its uncommitted changes. Textbooks may group these categories differently."
+ ],code:"CREATE TABLE Course (CourseID INTEGER PRIMARY KEY, Title VARCHAR(60));\nINSERT INTO Course VALUES (1, 'DBMS');\nSELECT Title FROM Course;\nCOMMIT;"},
+};
+
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function wrapLabel(s,max){
  const words=String(s).split(" "),lines=[];let line="";
@@ -1534,7 +1945,7 @@ function visual(v){
 
 const $=id=>document.getElementById(id);
 const total=units.reduce((n,u)=>n+u.topics.filter(t=>!t.limited).length,0);
-let current=0,studied=new Set();
+let current=0,studied=new Set(),pyqMode=false;
 try{
  const saved=localStorage.getItem("dbms304-reviewed-progress");
  if(saved)studied=new Set(JSON.parse(saved));
@@ -1622,10 +2033,16 @@ function progress(){
  try{localStorage.setItem("dbms304-reviewed-progress",JSON.stringify([...studied]));}catch(e){}
 }
 function nav(){
- $("nav").innerHTML=units.map((u,i)=>'<button data-unit="'+i+'" class="'+(i===current?"active":"")+'" '+(i===current?'aria-current="page"':"")+'><span class="n">'+String(i+1).padStart(2,"0")+'</span><b>'+esc(u.title)+'</b></button>').join("");
- $("mobile").innerHTML=units.map((u,i)=>'<option value="'+i+'" '+(i===current?"selected":"")+'>Unit '+(i+1)+' · '+esc(u.title)+'</option>').join("");
+ $("nav").innerHTML=units.map((u,i)=>'<button data-unit="'+i+'" class="'+(!pyqMode&&i===current?"active":"")+'" '+(!pyqMode&&i===current?'aria-current="page"':"")+'><span class="n">'+String(i+1).padStart(2,"0")+'</span><b>'+esc(u.title)+'</b></button>').join("")+
+  '<button data-pyq="0" class="'+(pyqMode?"active":"")+'" '+(pyqMode?'aria-current="page"':"")+'><span class="n">PYQ</span><b>Previous Year Questions</b></button>';
+ $("mobile").innerHTML=units.map((u,i)=>'<option value="'+i+'" '+(!pyqMode&&i===current?"selected":"")+'>Unit '+(i+1)+' · '+esc(u.title)+'</option>').join("")+
+  '<option value="pyq" '+(pyqMode?"selected":"")+'>PYQ · Previous Year Questions</option>';
 }
 function render(){
+ pyqMode=false;
+ document.querySelector(".section-head h2").textContent="Topics and answers";
+ document.querySelector(".topic-index").hidden=false;
+ $("exam").hidden=false;document.querySelector(".bottom").hidden=false;
  const u=units[current];nav();progress();
  $("eyebrow").textContent="Unit "+String(current+1).padStart(2,"0")+" / 12";
  $("title").textContent=u.title;
@@ -1670,12 +2087,16 @@ function go(u,t=null,mode="push",scroll=true){
  }
 }
 function readHash(){
+ const pq=location.hash.match(/^#pyq(?:\/(\d+))?$/);
+ if(pq){goPyq(Number(pq[1]||0),"none");return;}
  const m=location.hash.match(/^#unit-(\d+)(?:\/topic-(\d+))?$/);
  if(m)go(Number(m[1])-1,m[2]?Number(m[2])-1:null,"none");
  else if(!location.hash)go(0,null,"none");
 }
 document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b){if(!e.target.closest(".search"))$("results").hidden=true;return;}
+ if(b.dataset.pyq!==undefined)goPyq(Number(b.dataset.pyq));
+ if(b.dataset.studyUnit!==undefined)go(Number(b.dataset.studyUnit),Number(b.dataset.studyTopic));
  if(b.dataset.unit!==undefined)go(Number(b.dataset.unit));
  if(b.dataset.jump!==undefined)$("topic-"+b.dataset.jump)?.scrollIntoView({behavior:"smooth"});
  if(b.dataset.related!==undefined)$("topic-"+b.dataset.related)?.scrollIntoView({behavior:"smooth"});
@@ -1689,7 +2110,7 @@ document.addEventListener("click",e=>{
  }
  if(!e.target.closest(".search"))$("results").hidden=true;
 });
-$("mobile").addEventListener("change",e=>go(Number(e.target.value)));
+$("mobile").addEventListener("change",e=>e.target.value==="pyq"?goPyq(0):go(Number(e.target.value)));
 $("prev").onclick=()=>go(current-1);$("next").onclick=()=>go(current+1);
 window.addEventListener("popstate",readHash);window.addEventListener("hashchange",readHash);
 let printClosed=[];
@@ -1698,7 +2119,6 @@ window.addEventListener("beforeprint",()=>{
  printClosed.forEach(d=>d.open=true);
 });
 window.addEventListener("afterprint",()=>{printClosed.forEach(d=>d.open=false);printClosed=[];});
-render();if(location.hash)readHash();
 const backToTop=$("back-to-top");
 function updateBackToTop(){
  backToTop.hidden=window.scrollY<Math.min(500,window.innerHeight*0.7);
@@ -1914,6 +2334,81 @@ function flashSearchMatch(topic,value){
  flashTimer=setTimeout(clearSearchFlash,3200);
 }
 
+let selectedPaper=0,pyqFilter="";
+function studyTopic(key){
+ const ref=pyqTopicKeys[key];if(!ref)return null;
+ const [number,title]=ref,unit=number-1;
+ const topic=units[unit]?.topics.findIndex(t=>t.title===title);
+ return topic>=0?{unit,topic,note:units[unit].topics[topic]}:null;
+}
+function goPyq(paperIndex=0,mode="push"){
+ if(!Number.isInteger(paperIndex)||!pyqPapers[paperIndex])paperIndex=0;
+ selectedPaper=paperIndex;pyqMode=true;pyqFilter="";
+ nav();progress();
+ $("eyebrow").textContent="Previous Year Questions";
+ $("title").textContent="PYQ · BCA 304";
+ document.querySelector(".section-head h2").textContent="Worked papers";
+ document.querySelector(".topic-index").hidden=true;
+ $("exam").hidden=true;document.querySelector(".bottom").hidden=true;
+ $("search").value="";closeSearch();
+ renderPyqPaper();
+ const hash="#pyq/"+selectedPaper;
+ if(mode==="push"&&location.hash!==hash)history.pushState(null,"",hash);
+ window.scrollTo({top:0,behavior:"instant"});
+}
+function pyqAnswer(row){
+ const [number,question,keys,special]=row;
+ if(special==="excluded")return '<p class="pyq-note">Detailed answer unavailable in these notes.</p>';
+ const refs=keys.split(/\s+/).filter(Boolean).map(studyTopic).filter(Boolean);
+ const extra=pyqSolutions[special];
+ let html=extra?extra.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join(""):"";
+ if(extra?.code)html+='<div class="worked"><pre><code>'+esc(extra.code)+'</code></pre></div>';
+ html+=refs.map(({note:t})=>'<section class="pyq-part"><h4>'+esc(t.title)+'</h4>'+
+  '<p>'+esc(t.answer)+'</p>'+(t.more?'<p>'+esc(t.more)+'</p>':"")+
+  (t.workedExplanation?'<p>'+esc(t.workedExplanation)+'</p>':"")+
+  (t.points.length?'<ul>'+t.points.map(p=>'<li>'+esc(p)+'</li>').join("")+'</ul>':"")+
+  (t.visual?'<figure class="diagram"><figcaption>Diagram / illustration</figcaption>'+visual(t.visual)+'</figure>':"")+
+  (t.example?'<div class="example"><b>Example</b>'+esc(t.example)+'</div>':"")+
+  (t.code?'<div class="worked"><pre><code>'+esc(t.code)+'</code></pre></div>':"")+
+  '</section>').join("");
+ html+=pyqStudyLinks(refs);
+ if(selectedPaper===0&&number==="8")html+='<p class="pyq-note">The paper also asks about encryption. That part is not covered here.</p>';
+ return html||'<p class="pyq-note">No verified answer is available for this question.</p>';
+}
+function pyqStudyLinks(refs){
+ if(!refs.length)return "";
+ return '<div class="pyq-links"><b>Available on this website</b>'+refs.map(({unit,topic,note})=>
+  '<button type="button" data-study-unit="'+unit+'" data-study-topic="'+topic+'">Unit '+(unit+1)+' · '+esc(note.title)+' →</button>').join("")+'</div>';
+}
+function renderPyqPaper(){
+ const p=pyqPapers[selectedPaper];
+ $("topicCount").textContent=p.choices.length+" short questions · "+p.questions.length+" descriptive parts";
+ const choices=p.choices.map(([number,q,a,why],i)=>
+  '<article class="pyq-choice"><b>'+esc(number)+' · '+esc(q)+'</b>'+
+  (a?'<p><strong>Answer · '+esc(a)+'</strong></p><p>'+esc(why)+'</p>'+pyqStudyLinks([studyTopic(pyqChoiceTopics[selectedPaper]?.[i])].filter(Boolean)):'<p class="pyq-note">Detailed answer unavailable in these notes.</p>')+'</article>').join("");
+ $("cards").innerHTML='<div class="pyq-controls"><label>Exam paper <select id="pyq-paper">'+
+  pyqPapers.map((x,i)=>'<option value="'+i+'" '+(i===selectedPaper?"selected":"")+'>'+esc(x.year+" · "+x.code)+'</option>').join("")+
+  '</select></label><label>Filter questions <input id="pyq-filter" type="search" placeholder="Search this paper…" value="'+esc(pyqFilter)+'"></label></div>'+
+  '<div class="scope">Source: uploaded scan · PDF pages '+esc(p.pages)+'. Questions are paraphrased. Unclear wording is identified where relevant.</div>'+
+  (p.choices.length?'<details class="pyq-group" open><summary>Question 1 · Short answers</summary><div class="pyq-choices">'+choices+'</div></details>':"")+
+  p.questions.map((row,i)=>'<article class="card pyq-card" data-pyq-text="'+esc((row[0]+" "+row[1]).toLowerCase())+'">'+
+   '<span class="tag">Question '+esc(row[0])+'</span><h3>'+esc(row[1])+'</h3>'+
+   '<details class="pyq-answer" '+(i===0?"open":"")+'><summary>Worked answer</summary>'+pyqAnswer(row)+'</details></article>').join("");
+ const filter=$("pyq-filter"),select=$("pyq-paper");
+ select.addEventListener("change",()=>goPyq(Number(select.value)));
+ filter.addEventListener("input",()=>{
+  pyqFilter=filter.value.trim().toLowerCase();
+  document.querySelectorAll(".pyq-card").forEach(c=>c.hidden=!c.dataset.pyqText.includes(pyqFilter));
+  const group=document.querySelector(".pyq-group");
+  if(group){
+   let visible=0;
+   group.querySelectorAll(".pyq-choice").forEach(c=>{c.hidden=!c.textContent.toLowerCase().includes(pyqFilter);if(!c.hidden)visible++;});
+   group.hidden=visible===0;
+  }
+ });
+}
+
+render();if(location.hash)readHash();
 </script>
 </body></html>
 
